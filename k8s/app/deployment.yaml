@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cluster-service
+  namespace: default
+  labels:
+    app: cluster-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cluster-service
+  template:
+    metadata:
+      labels:
+        app: cluster-service
+    spec:
+      containers:
+        - name: cluster-service
+          image: cluster-service:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 9080
+              name: http
+              protocol: TCP
