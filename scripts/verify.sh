@@ -4,6 +4,14 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
+# Use a local kubeconfig so we never touch the user's ~/.kube/config
+export KUBECONFIG="${ROOT_DIR}/kubeconfig-restate-dev.yaml"
+if [ ! -f "$KUBECONFIG" ]; then
+  echo "ERROR: Kubeconfig not found at ${KUBECONFIG}"
+  echo "Run ./scripts/setup-k3d.sh first."
+  exit 1
+fi
+
 RESTATE_INGRESS="http://localhost:8080"
 RESTATE_ADMIN="http://localhost:9070"
 
@@ -16,10 +24,10 @@ check() {
   echo -n "  $name ... "
   if "$@" >/dev/null 2>&1; then
     echo "PASS"
-    ((PASS++))
+    PASS=$((PASS + 1))
   else
     echo "FAIL"
-    ((FAIL++))
+    FAIL=$((FAIL + 1))
   fi
 }
 
@@ -38,10 +46,10 @@ if [ "$DEPLOYMENTS" != "ERROR" ]; then
   echo "  Deployments response:"
   echo "$DEPLOYMENTS" | python3 -m json.tool 2>/dev/null | sed 's/^/    /'
   echo "  ... PASS"
-  ((PASS++))
+  PASS=$((PASS + 1))
 else
   echo "  Failed to list deployments ... FAIL"
-  ((FAIL++))
+  FAIL=$((FAIL + 1))
 fi
 
 # 3. Test Greeter service
@@ -53,10 +61,10 @@ GREET_RESULT=$(curl -sf -X POST "$RESTATE_INGRESS/Greeter/Greet" \
 if [ "$GREET_RESULT" != "ERROR" ]; then
   echo "  Greeter/Greet response: $GREET_RESULT"
   echo "  ... PASS"
-  ((PASS++))
+  PASS=$((PASS + 1))
 else
   echo "  Greeter/Greet call failed ... FAIL"
-  ((FAIL++))
+  FAIL=$((FAIL + 1))
 fi
 
 # 4. Test Counter virtual object
@@ -68,10 +76,10 @@ COUNTER_RESULT=$(curl -sf -X POST "$RESTATE_INGRESS/Counter/my-counter/Add" \
 if [ "$COUNTER_RESULT" != "ERROR" ]; then
   echo "  Counter/my-counter/Add response: $COUNTER_RESULT"
   echo "  ... PASS"
-  ((PASS++))
+  PASS=$((PASS + 1))
 else
   echo "  Counter/my-counter/Add call failed ... FAIL"
-  ((FAIL++))
+  FAIL=$((FAIL + 1))
 fi
 
 # 5. Run host client
@@ -79,10 +87,10 @@ echo ""
 echo "[5/5] Running host client application"
 if (cd "$ROOT_DIR/apps/host-client" && go run . 2>&1); then
   echo "  ... PASS"
-  ((PASS++))
+  PASS=$((PASS + 1))
 else
   echo "  Host client failed ... FAIL"
-  ((FAIL++))
+  FAIL=$((FAIL + 1))
 fi
 
 # Summary

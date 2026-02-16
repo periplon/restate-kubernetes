@@ -11,8 +11,8 @@ spec:
     - name: ingress
       port: 8080
       targetPort: 8080
-      nodePort: 8080
+      nodePort: 30080
     - name: admin
       port: 9070
       targetPort: 9070
-      nodePort: 9070
+      nodePort: 30070

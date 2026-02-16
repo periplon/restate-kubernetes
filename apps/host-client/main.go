@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"time"
 
+	"github.com/restatedev/sdk-go/encoding"
 	"github.com/restatedev/sdk-go/ingress"
 )
 
@@ -40,17 +42,18 @@ func main() {
 
 	// 3. Call Counter/my-counter/Get
 	fmt.Println("\n=== Calling Counter/my-counter/Get ===")
-	counterGet := ingress.Object[any, int64](client, "Counter", "my-counter", "Get")
-	currentCount, err := counterGet.Request(ctx, nil)
+	counterGet := ingress.Object[encoding.Void, int64](client, "Counter", "my-counter", "Get")
+	currentCount, err := counterGet.Request(ctx, encoding.Void{})
 	if err != nil {
 		log.Printf("ERROR calling Counter/Get: %v", err)
 	} else {
 		fmt.Printf("Current counter value: %d\n", currentCount)
 	}
 
-	// 4. Start DataProcessing/job-001/Run workflow
-	fmt.Println("\n=== Starting DataProcessing/job-001/Run workflow ===")
-	workflow := ingress.Workflow[map[string]string, string](client, "DataProcessing", "job-001", "Run")
+	// 4. Start DataProcessing workflow with unique ID
+	jobID := fmt.Sprintf("job-%d", time.Now().UnixMilli())
+	fmt.Printf("\n=== Starting DataProcessing/%s/Run workflow ===\n", jobID)
+	workflow := ingress.Workflow[map[string]string, string](client, "DataProcessing", jobID, "Run")
 	result, err := workflow.Request(ctx, map[string]string{
 		"source": "sensor-data",
 		"format": "json",

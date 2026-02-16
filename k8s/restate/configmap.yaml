@@ -6,7 +6,7 @@ metadata:
 data:
   restate.toml: |
     cluster-name = "restate-k3d"
-    allow-bootstrap = true
+    auto-provision = false
 
     roles = [
       "worker",
