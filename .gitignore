@@ -1,1 +1,23 @@
 .actron/
+
+# Go binaries and build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/apps/host-client/host-client
+/apps/cluster-service/cluster-service
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# k3d kubeconfig artifacts
+kubeconfig*
