@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: restate-ingress
+  namespace: restate
+spec:
+  type: ClusterIP
+  selector:
+    app: restate
+  ports:
+    - name: ingress
+      port: 8080
+      targetPort: 8080
+      protocol: TCP

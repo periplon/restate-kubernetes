@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: restate-headless
+  namespace: restate
+spec:
+  clusterIP: None
+  selector:
+    app: restate
+  ports:
+    - name: node
+      port: 5122
+      targetPort: 5122
+    - name: ingress
+      port: 8080
+      targetPort: 8080
+    - name: admin
+      port: 9070
+      targetPort: 9070
