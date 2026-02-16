@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: restate-config
+  namespace: restate
+data:
+  restate.toml: |
+    cluster-name = "restate-k3d"
+    allow-bootstrap = true
+
+    roles = [
+      "worker",
+      "admin",
+      "metadata-server",
+      "log-server",
+      "http-ingress",
+    ]
+
+    default-replication = 2
+    bootstrap-num-partitions = 16
+
+    [metadata-client]
+    addresses = [
+      "http://restate-0.restate-headless.restate.svc.cluster.local:5122/",
+      "http://restate-1.restate-headless.restate.svc.cluster.local:5122/",
+      "http://restate-2.restate-headless.restate.svc.cluster.local:5122/",
+    ]
+
+    [admin]
+    bind-address = "0.0.0.0:9070"
+
+    [ingress]
+    bind-address = "0.0.0.0:8080"
