@@ -24,11 +24,18 @@ echo "=== Waiting for cluster-service deployment rollout ==="
 kubectl rollout status deployment/cluster-service --timeout=60s
 
 echo "=== Registering cluster-service with Restate ==="
-sleep 5
+for i in 1 2 3 4 5; do
+  if curl -sf http://localhost:9070/health > /dev/null 2>&1; then
+    break
+  fi
+  echo "Waiting for Restate admin API to be ready... (attempt $i/5)"
+  sleep 5
+done
+
 curl -s -X POST http://localhost:9070/deployments \
   -H 'Content-Type: application/json' \
   -d '{"uri": "http://cluster-service.default.svc.cluster.local:9080"}' \
-  | python3 -m json.tool || true
+  | python3 -m json.tool || echo "WARNING: Registration failed. Retry manually after Restate is ready."
 
 echo ""
 echo "=== Deployment complete ==="
